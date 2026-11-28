@@ -53,7 +53,7 @@ def page(path, root, title, desc, body, current, extra_head=""):
 </main>
 <footer class="site-footer"><div class="wrap">
 <div><a class="logo" style="color:#fff" href="{root or './'}">Katie Taylor<span>.</span></a>
-<p style="margin-top:.6rem">Lil funny. Oversharer? Esthetician sharing all my finds and every outfit detail, mothering toddlers and teens. Let&rsquo;s be buds.</p>
+<p style="margin-top:.6rem">Lil funny. Oversharer? Esthetician sharing all my finds and every outfit detail, mothering toddlers and teens. Your relatable bestie. Let&rsquo;s be buds.</p>
 <p class="fine">California &middot; Stats from Instagram Insights, as of {ASOF}.</p></div>
 <div><h2>Explore</h2><ul>
 <li><a href="{root}about/">About</a></li><li><a href="{root}media-kit/">Media Kit</a></li><li><a href="{root}tear-sheet/">Brand Tear Sheet</a></li><li><a href="{root}contact/">Contact</a></li></ul></div>
@@ -100,7 +100,7 @@ home = f'''
 <div class="reveal">
 <p class="eyebrow">Creator &middot; Licensed esthetician &middot; Mom</p>
 <h1>Katie Taylor</h1>
-<p class="lede">Lil funny. Oversharer? Esthetician sharing all my finds and every outfit detail, mothering toddlers and teens. Let&rsquo;s be buds.</p>
+<p class="lede">Lil funny. Oversharer? Esthetician sharing all my finds and every outfit detail, mothering toddlers and teens. Your relatable bestie. Let&rsquo;s be buds.</p>
 <ul class="chips berry" aria-label="What I post about"><li>Humor</li><li>Lifestyle</li><li>Beauty &amp; skincare</li><li>Family</li></ul>
 <div class="btn-row"><a class="btn" href="{IG}" rel="noopener">Follow @imkatietaylor</a><a class="btn ghost" href="{{root}}contact/">Work together</a></div>
 </div>
