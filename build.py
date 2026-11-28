@@ -69,7 +69,7 @@ def page(path, root, title, desc, body, current, extra_head=""):
     out.write_text(html)
 
 TODO_EMAIL = '<span class="todo">TODO: add Katie&rsquo;s business email</span>'
-BRANDS = ["Jan Marini Skin Care", "LUMEBOX", "Factor", "Amazon Storefront", "LTK", "Sephora", "Nordstrom Rack"]
+BRANDS = ["LUMEBOX", "Amazon Storefront", "LTK"]
 brand_chips = "".join(f"<li>{b}</li>" for b in BRANDS)
 
 def stat(big, lbl, sub=""):
