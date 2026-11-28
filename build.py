@@ -104,7 +104,7 @@ home = f'''
 <ul class="chips berry" aria-label="What I post about"><li>Humor</li><li>Lifestyle</li><li>Beauty &amp; skincare</li><li>Family</li></ul>
 <div class="btn-row"><a class="btn" href="{IG}" rel="noopener">Follow @imkatietaylor</a><a class="btn ghost" href="{{root}}contact/">Work together</a></div>
 </div>
-<div class="hero-photo reveal">{pic("", "katie-beanie", BEANIE_ALT, eager=True)}<span class="sticker">Licensed esthetician. Yes, really.</span></div>
+<div class="hero-photo reveal">{pic("", "katie-beanie", BEANIE_ALT, eager=True)}<span class="sticker">Laughs &amp; links to brighten your day</span></div>
 </div></section>
 
 <section class="band" aria-labelledby="nums"><div class="wrap">
