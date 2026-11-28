@@ -56,6 +56,7 @@ def page(path, root, title, desc, body, current, extra_head=""):
 <div><h2>Explore</h2><ul>
 <li><a href="{root}about/">About</a></li><li><a href="{root}media-kit/">Media Kit</a></li><li><a href="{root}tear-sheet/">Brand Tear Sheet</a></li><li><a href="{root}contact/">Contact</a></li></ul></div>
 <div><h2>Find me</h2><ul>
+<li>{EMAIL_LINK}</li>
 <li><a href="{IG}" rel="noopener">Instagram @imkatietaylor</a></li>
 <li><a href="{LT}" rel="noopener">Linktree (TikTok, Threads &amp; shop links)</a></li></ul></div>
 </div></footer>
@@ -66,7 +67,10 @@ def page(path, root, title, desc, body, current, extra_head=""):
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html)
 
-TODO_EMAIL = '<span class="todo">TODO: add Katie&rsquo;s business email</span>'
+EMAIL = "hello@imkatietaylor.com"
+MAILTO = "mailto:hello@imkatietaylor.com?subject=Brand%20partnership"
+EMAIL_LINK = f'<a href="{MAILTO}">{EMAIL}</a>'
+EMAIL_BTN = f'<a class="btn" href="{MAILTO}">Email me</a>'
 BRANDS = ["LUMEBOX", "Amazon Storefront", "LTK"]
 brand_chips = "".join(f"<li>{b}</li>" for b in BRANDS)
 
@@ -238,8 +242,8 @@ mk = f'''
 
 <section class="dark"><div class="wrap" style="text-align:center">
 <h2>Let&rsquo;s be buds (and business buds).</h2>
-<p>{TODO_EMAIL}</p>
-<div class="btn-row" style="justify-content:center"><a class="btn" href="../contact/">Get in touch</a><a class="btn ghost" href="../tear-sheet/">Brand tear sheet (1 page)</a></div>
+<p>{EMAIL_LINK}</p>
+<div class="btn-row" style="justify-content:center">{EMAIL_BTN}<a class="btn ghost" href="../tear-sheet/">Brand tear sheet (1 page)</a></div>
 </div></section>
 '''
 page("media-kit/index.html", "../", "Media Kit | Katie Taylor (@imkatietaylor)",
@@ -292,7 +296,7 @@ ts = f'''
 <ul class="chips" style="margin:0">{brand_chips}</ul>
 
 <h2>Contact</h2>
-<p style="margin:0">Email: {TODO_EMAIL} &middot; Instagram: <a href="{IG}">@imkatietaylor</a> &middot; <a href="{LT}">linktr.ee/imkatietaylor</a></p>
+<p style="margin:0">Email: {EMAIL_LINK} &middot; Instagram: <a href="{IG}">@imkatietaylor</a> &middot; <a href="{LT}">linktr.ee/imkatietaylor</a></p>
 </article></div>
 '''
 page("tear-sheet/index.html", "../", "Brand Tear Sheet | Katie Taylor (@imkatietaylor)",
@@ -304,12 +308,11 @@ contact = f'''
 <p class="lede">Brand partnerships, collabs, or just a good laugh: here&rsquo;s how to reach me.</p></div></section>
 <section style="padding-top:1.5rem"><div class="wrap two">
 <div class="card"><h3>Email</h3>
-<p>{TODO_EMAIL}</p>
-<!-- TODO: replace with <a class="btn" href="mailto:REAL_EMAIL_HERE?subject=Partnership%20inquiry%20for%20Katie">Email Katie</a> once the real address is provided. -->
-<p class="asof">Business email coming soon.</p>
+<p>{EMAIL_LINK}</p>
+{EMAIL_BTN}
 <h3 style="margin-top:1.2rem">Instagram DMs</h3>
-<p>The fastest way for now.</p>
-<a class="btn" href="{IG}" rel="noopener">DM @imkatietaylor</a></div>
+<p>You can also send a DM.</p>
+<a class="btn ghost" href="{IG}" rel="noopener">DM @imkatietaylor</a></div>
 <div class="card"><h3>If you&rsquo;re a brand, it helps to include</h3>
 <ul class="list">
 <li>Your brand and product</li><li>What you have in mind (Reel, Stories, UGC, giveaway, review)</li><li>Timeline and any must-haves</li><li>Budget range (my rates are available on request)</li></ul>
