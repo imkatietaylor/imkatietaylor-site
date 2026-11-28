@@ -80,13 +80,13 @@ section{padding:3.4rem 0;position:relative}
 .grid{display:grid;gap:1.1rem}
 .grid>*,.two>*,.split>*{min-width:0}
 @media(min-width:700px){.grid.c2{grid-template-columns:repeat(2,1fr)}.grid.c3{grid-template-columns:repeat(3,1fr)}.grid.c4{grid-template-columns:repeat(4,1fr)}}
-@media(max-width:699px){.grid.c4.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}.stat{padding:1rem}.stat .big{font-size:1.4rem}}
+@media(max-width:699px){.grid.c4.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}.stat{padding:1rem}}
 .card{background:var(--card);border:0;border-radius:var(--r);padding:1.5rem;box-shadow:0 1px 0 rgba(71,58,47,.04)}
 .card p:last-child{margin:0}
 .card h3{margin-bottom:.4rem;font-weight:600}
 .card .num{font-family:var(--head);color:var(--berry);font-size:1.7rem;display:block;margin-bottom:.3rem;line-height:1.2}
-.stat{background:var(--card);border-radius:var(--r);padding:1.2rem 1.4rem}
-.stat .big{font-family:var(--head);font-weight:400;font-size:clamp(2.1rem,7vw,3rem);line-height:1.1;color:var(--berry);display:block;padding-bottom:.1em}
+.stat{background:var(--card);border-radius:var(--r);padding:1.2rem 1.4rem;container-type:inline-size;min-width:0}
+.stat .big{font-family:var(--head);font-weight:400;font-size:clamp(1.4rem,5vw,2.4rem);font-size:min(var(--cap,3rem),calc(96cqi / var(--em,5)));white-space:nowrap;line-height:1.1;color:var(--berry);display:block;padding-bottom:.1em}
 .stat .lbl{display:block;margin-top:.2rem;font-weight:500;font-size:.95rem;color:var(--brown)}
 .stat .sub{display:block;font-size:.8rem;color:var(--muted)}
 /* bars */
@@ -123,11 +123,10 @@ section{padding:3.4rem 0;position:relative}
 .sheet .stats-row{display:grid;grid-template-columns:repeat(2,1fr);gap:.7rem}
 @media(min-width:640px){.sheet .stats-row{grid-template-columns:repeat(4,1fr)}}
 .sheet .stat{padding:.9rem 1rem;border-radius:12px;background:var(--blush)}
-.sheet .stat .big{font-size:1.9rem}
+.sheet .stat{--cap:1.9rem}
 .sheet .card{background:var(--blush-2)}
 .print-bar{display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;margin:0 0 1.2rem}
-.reveal{animation:rise .6s both}
-@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* hero fade-in animation removed: it delayed first paint and made the hero photo drop out of headless screenshots */
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 /* ---- print ---- */
 @page{size:letter;margin:.45in}

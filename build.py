@@ -75,9 +75,13 @@ EMAIL_BTN = f'<a class="btn" href="{MAILTO}">Email me</a>'
 BRANDS = ["LTK", "Amazon Storefront", "LUMEBOX"]
 brand_chips = "".join(f"<li>{b}</li>" for b in BRANDS)
 
+# Shrikhand advance widths (em) so each big number can be sized to fit its card (see .stat .big in style.css)
+ADV = {'0': 0.711, '1': 0.452, '2': 0.71, '3': 0.722, '4': 0.786, '5': 0.676, '6': 0.723, '7': 0.65, '8': 0.72, '9': 0.735, ',': 0.291, '.': 0.297, '%': 1.316, '+': 0.657, 'K': 0.787, 'M': 1.035}
+
 def stat(big, lbl, sub=""):
     s = f'<span class="sub">{sub}</span>' if sub else ""
-    return f'<div class="stat"><span class="big">{big}</span><span class="lbl">{lbl}</span>{s}</div>'
+    em = round(sum(ADV[c] for c in big) + 0.15, 2)  # + small allowance for italic overhang
+    return f'<div class="stat"><span class="big" style="--em:{em}">{big}</span><span class="lbl">{lbl}</span>{s}</div>'
 
 def bars(items):
     return '<ul class="bars">' + "".join(
@@ -100,14 +104,14 @@ offer_cards = "".join(f'<article class="card"><h3>{t}</h3><p>{d}</p></article>' 
 # ---------------- HOME ----------------
 home = f'''
 <section class="hero"><div class="wrap">
-<div class="reveal">
+<div>
 <p class="eyebrow">Creator &middot; Licensed esthetician &middot; Mom</p>
 <h1>Katie Taylor</h1>
 <p class="lede">Lil funny. Oversharer? Esthetician sharing all my finds and every outfit detail, mothering toddlers and teens. Your relatable bestie. Let&rsquo;s be buds.</p>
 <ul class="chips berry" aria-label="What I post about"><li>Humor</li><li>Lifestyle</li><li>Beauty &amp; skincare</li><li>Family</li></ul>
 <div class="btn-row"><a class="btn" href="{IG}" rel="noopener">Follow @imkatietaylor</a><a class="btn ghost" href="{{root}}contact/">Work together</a></div>
 </div>
-<div class="hero-photo reveal">{pic("", "katie-beanie", BEANIE_ALT, eager=True)}<span class="sticker">Laughs &amp; links to brighten your day</span></div>
+<div class="hero-photo">{pic("", "katie-beanie", BEANIE_ALT, eager=True)}<span class="sticker">Laughs &amp; links to brighten your day</span></div>
 </div></section>
 
 <section class="band" aria-labelledby="nums"><div class="wrap">
