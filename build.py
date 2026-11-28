@@ -31,8 +31,6 @@ def page(path, root, title, desc, body, current, extra_head=""):
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <meta name="theme-color" content="#8E2A3B">
-<!-- TODO(launch): remove the noindex tag below when the custom domain goes live -->
-<meta name="robots" content="noindex,nofollow">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:type" content="website">
