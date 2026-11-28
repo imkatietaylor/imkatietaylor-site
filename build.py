@@ -71,7 +71,7 @@ EMAIL = "hello@imkatietaylor.com"
 MAILTO = "mailto:hello@imkatietaylor.com?subject=Brand%20partnership"
 EMAIL_LINK = f'<a href="{MAILTO}">{EMAIL}</a>'
 EMAIL_BTN = f'<a class="btn" href="{MAILTO}">Email me</a>'
-BRANDS = ["LUMEBOX", "Amazon Storefront", "LTK"]
+BRANDS = ["LTK", "Amazon Storefront", "LUMEBOX"]
 brand_chips = "".join(f"<li>{b}</li>" for b in BRANDS)
 
 def stat(big, lbl, sub=""):
