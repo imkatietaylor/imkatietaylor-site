@@ -30,13 +30,14 @@ def page(path, root, title, desc, body, current, extra_head=""):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<meta name="theme-color" content="#8E2A3B">
+<meta name="theme-color" content="#8e2a3b">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:type" content="website">
 <meta property="og:image" content="{root}assets/img/katie-beanie-900.jpg">
 <link rel="icon" href="{FAV}">
-<link rel="preload" href="{root}assets/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{root}assets/fonts/shrikhand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{root}assets/fonts/poppins-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{root}assets/style.css">
 {extra_head}
 </head>
@@ -50,7 +51,7 @@ def page(path, root, title, desc, body, current, extra_head=""):
 {body}
 </main>
 <footer class="site-footer"><div class="wrap">
-<div><a class="logo" style="color:#fff" href="{root or './'}">Katie Taylor<span>.</span></a>
+<div><a class="logo" href="{root or './'}">Katie Taylor<span>.</span></a>
 <p style="margin-top:.6rem">Lil funny. Oversharer? Esthetician sharing all my finds and every outfit detail, mothering toddlers and teens. Your relatable bestie. Let&rsquo;s be buds.</p>
 <p class="fine">California &middot; Stats from Instagram Insights, as of {ASOF}.</p></div>
 <div><h2>Explore</h2><ul>
@@ -142,11 +143,11 @@ home = f'''
 <div class="photo-frame">{pic("", "katie-scarf", SCARF_ALT)}</div>
 </div></section>
 
-<section class="dark"><div class="wrap" style="text-align:center">
+<section class="cta"><div class="wrap">
 <p class="eyebrow">Brands, hi</p>
 <h2>Want to work together?</h2>
-<p class="lede" style="margin:0 auto 1rem;color:#fff;opacity:.9">My audience is mostly women aged 35&ndash;54, mostly in the US. Grab the media kit or the one-page tear sheet.</p>
-<div class="btn-row" style="justify-content:center"><a class="btn" href="{{root}}media-kit/">Media Kit</a><a class="btn ghost" href="{{root}}tear-sheet/">Brand Tear Sheet</a><a class="btn ghost" href="{{root}}contact/">Contact</a></div>
+<p class="lede">My audience is mostly women aged 35&ndash;54, mostly in the US. Grab the media kit or the one-page tear sheet.</p>
+<div class="btn-row"><a class="btn" href="{{root}}media-kit/">Media Kit</a><a class="btn ghost" href="{{root}}tear-sheet/">Brand Tear Sheet</a><a class="btn ghost" href="{{root}}contact/">Contact</a></div>
 </div></section>
 '''.replace("{root}", "")
 page("index.html", "", "Katie Taylor | Creator, esthetician, mom (@imkatietaylor)",
@@ -240,10 +241,10 @@ mk = f'''
 <article class="card" style="background:var(--blush);border-color:transparent"><h3>Rates</h3><p>Available on request. Send me a note with what you have in mind.</p></article>
 </div></div></section>
 
-<section class="dark"><div class="wrap" style="text-align:center">
+<section class="cta"><div class="wrap">
 <h2>Let&rsquo;s be buds (and business buds).</h2>
 <p>{EMAIL_LINK}</p>
-<div class="btn-row" style="justify-content:center">{EMAIL_BTN}<a class="btn ghost" href="../tear-sheet/">Brand tear sheet (1 page)</a></div>
+<div class="btn-row">{EMAIL_BTN}<a class="btn ghost" href="../tear-sheet/">Brand tear sheet (1 page)</a></div>
 </div></section>
 '''
 page("media-kit/index.html", "../", "Media Kit | Katie Taylor (@imkatietaylor)",
