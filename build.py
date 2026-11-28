@@ -109,7 +109,7 @@ home = f'''
 
 <section class="band" aria-labelledby="nums"><div class="wrap">
 <p class="eyebrow">The numbers (the fun ones)</p>
-<h2 id="nums">A big, real, very-online family.</h2>
+<h2 id="nums">I feel like you can relate.</h2>
 <div class="grid c4 stats">
 {stat("53,102","Instagram followers","Verified creator")}
 {stat("910,540","Views, last 30 days","+10.7% vs. previous period")}
