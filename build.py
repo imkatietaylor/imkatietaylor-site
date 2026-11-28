@@ -1,0 +1,329 @@
+#!/usr/bin/env python3
+"""Generates the static pages. Run: python3 build.py  (output is committed, so GitHub Pages needs no build step)."""
+import pathlib
+ROOT = pathlib.Path(__file__).parent
+IG = "https://www.instagram.com/imkatietaylor/"
+LT = "https://linktr.ee/imkatietaylor"
+SITE_NAME = "Katie Taylor"
+ASOF = "Nov 27, 2026"
+FAV = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%238E2A3B'/%3E%3Ctext x='32' y='45' font-family='Arial' font-weight='900' font-size='38' text-anchor='middle' fill='%23FBF5EE'%3EK%3C/text%3E%3C/svg%3E"
+
+NAV = [("", "Home"), ("about/", "About"), ("media-kit/", "Media Kit"), ("tear-sheet/", "Tear Sheet"), ("contact/", "Contact")]
+
+def pic(root, name, alt, cls="", eager=False, sizes="(min-width:860px) 40vw, 92vw", w=900, h=1180):
+    base = f"{root}assets/img/{name}"
+    load = 'fetchpriority="high"' if eager else 'loading="lazy"'
+    return (f'<picture><source type="image/webp" srcset="{base}-480.webp 480w, {base}-900.webp 900w" sizes="{sizes}">'
+            f'<img src="{base}-900.jpg" srcset="{base}-480.jpg 480w, {base}-900.jpg 900w" sizes="{sizes}" width="{w}" height="{h}" alt="{alt}" {load} decoding="async" class="{cls}"></picture>')
+
+BEANIE_ALT = "Katie Taylor in a red beanie and leather jacket"
+SCARF_ALT = "Katie Taylor in a red scarf"
+
+def page(path, root, title, desc, body, current, extra_head=""):
+    nav = "".join(
+        f'<a href="{root}{href}"{" aria-current=\"page\"" if href == current else ""}{" class=\"nav-cta\"" if href=="contact/" and href != current else ""}>{label}</a>'
+        for href, label in NAV)
+    html = f'''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<meta name="theme-color" content="#8E2A3B">
+<!-- TODO(launch): remove the noindex tag below when the custom domain goes live -->
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:type" content="website">
+<meta property="og:image" content="{root}assets/img/katie-beanie-900.jpg">
+<link rel="icon" href="{FAV}">
+<link rel="preload" href="{root}assets/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{root}assets/style.css">
+{extra_head}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap">
+<a class="logo" href="{root or './'}">Katie Taylor<span>.</span></a>
+<nav class="nav" aria-label="Main">{nav}</nav>
+</div></header>
+<main id="main">
+{body}
+</main>
+<footer class="site-footer"><div class="wrap">
+<div><a class="logo" style="color:#fff" href="{root or './'}">Katie Taylor<span>.</span></a>
+<p style="margin-top:.6rem">Lil funny. Oversharer? Esthetician sharing all my finds, mothering toddlers and teens. Let&rsquo;s be buds.</p>
+<p class="fine">California &middot; Stats from Instagram Insights, as of {ASOF}.</p></div>
+<div><h2>Explore</h2><ul>
+<li><a href="{root}about/">About</a></li><li><a href="{root}media-kit/">Media Kit</a></li><li><a href="{root}tear-sheet/">Brand Tear Sheet</a></li><li><a href="{root}contact/">Contact</a></li></ul></div>
+<div><h2>Find me</h2><ul>
+<li><a href="{IG}" rel="noopener">Instagram @imkatietaylor</a></li>
+<li><a href="{LT}" rel="noopener">Linktree (TikTok, Threads &amp; shop links)</a></li></ul></div>
+</div></footer>
+</body>
+</html>
+'''
+    out = ROOT / path
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(html)
+
+TODO_EMAIL = '<span class="todo">TODO: add Katie&rsquo;s business email</span>'
+BRANDS = ["Jan Marini Skin Care", "LUMEBOX", "Factor", "Amazon Storefront", "LTK", "Sephora", "Nordstrom Rack"]
+brand_chips = "".join(f"<li>{b}</li>" for b in BRANDS)
+
+def stat(big, lbl, sub=""):
+    s = f'<span class="sub">{sub}</span>' if sub else ""
+    return f'<div class="stat"><span class="big">{big}</span><span class="lbl">{lbl}</span>{s}</div>'
+
+def bars(items):
+    return '<ul class="bars">' + "".join(
+        f'<li><span>{k}</span><span class="track" aria-hidden="true"><span class="fill" style="--w:{v*100/mx:.1f}%"></span></span><b>{v}%</b></li>'
+        for k, v, mx in items) + "</ul>"
+
+AGES = bars([("25&ndash;34", 11.4, 60), ("35&ndash;44", 54.4, 60), ("45&ndash;54", 24.8, 60), ("55&ndash;64", 6.1, 60)])
+COUNTRIES = bars([("United States", 86.6, 90), ("Canada", 5.9, 90), ("Australia", 2.0, 90), ("UK", 1.9, 90)])
+GENDER = '<ul class="bars"><li><span>Women</span><span class="track" aria-hidden="true"><span class="fill" style="--w:92.6%"></span></span><b>92.6%</b></li></ul>'
+
+OFFERINGS = [
+    ("Sponsored Reels", "Humor- and story-style videos where your product shows up in real life, not a stiff ad read. This is the format that gets people watching."),
+    ("Story sets with links", "A run of Stories with tappable links, so people can go straight from &ldquo;ooh&rdquo; to your product page."),
+    ("Esthetician skincare reviews &amp; routines", "A licensed esthetician&rsquo;s honest take on your skincare product, and how it fits into a real routine."),
+    ("UGC", "Content made for your brand to use on your own channels."),
+    ("Giveaways", "Giveaways that get my audience talking and your product in their hands."),
+]
+offer_cards = "".join(f'<article class="card"><h3>{t}</h3><p>{d}</p></article>' for t, d in OFFERINGS)
+
+# ---------------- HOME ----------------
+home = f'''
+<section class="hero"><div class="wrap">
+<div class="reveal">
+<p class="eyebrow">Creator &middot; Licensed esthetician &middot; Mom</p>
+<h1>Katie Taylor</h1>
+<p class="lede">Lil funny. Oversharer? Esthetician sharing all my finds, mothering toddlers and teens. Let&rsquo;s be buds.</p>
+<ul class="chips berry" aria-label="What I post about"><li>Humor</li><li>Lifestyle</li><li>Beauty &amp; skincare</li><li>Family</li></ul>
+<div class="btn-row"><a class="btn" href="{IG}" rel="noopener">Follow @imkatietaylor</a><a class="btn ghost" href="{{root}}contact/">Work together</a></div>
+</div>
+<div class="hero-photo reveal">{pic("", "katie-beanie", BEANIE_ALT, eager=True)}<span class="sticker">Licensed esthetician. Yes, really.</span></div>
+</div></section>
+
+<section class="band" aria-labelledby="nums"><div class="wrap">
+<p class="eyebrow">The numbers (the fun ones)</p>
+<h2 id="nums">A big, real, very-online family.</h2>
+<div class="grid c4 stats">
+{stat("53,102","Instagram followers","Verified creator")}
+{stat("910,540","Views, last 30 days","+10.7% vs. previous period")}
+{stat("2.87M","Views, last 90 days","847,695 viewers")}
+{stat("86.6%","US audience","92.6% women")}
+</div>
+<p class="asof" style="margin-top:1rem">Instagram Insights, as of {ASOF}. <a href="{{root}}media-kit/">See the full media kit &rarr;</a></p>
+</div></section>
+
+<section aria-labelledby="make"><div class="wrap">
+<p class="eyebrow">What I make</p>
+<h2 id="make">Funny first. Skincare-smart always.</h2>
+<div class="grid c2">
+<article class="card"><span class="num">01</span><h3>Humor &amp; family chaos</h3><p>Story-time reels about life with toddlers and teens. My spray-tan humor reel earned 8,629 likes, so yes, you can make people laugh about beauty.</p></article>
+<article class="card"><span class="num">02</span><h3>Esthetician-approved skincare</h3><p>Reviews and routines from someone who&rsquo;s actually licensed. No mystery ingredients, no hype.</p></article>
+<article class="card"><span class="num">03</span><h3>Beauty &amp; lifestyle finds</h3><p>The stuff I actually use and love, shared in Stories and Reels with links so you can shop it fast.</p></article>
+<article class="card"><span class="num">04</span><h3>Real talk, as a mom</h3><p>Oversharing is the brand. If it happened in my house this week, you&rsquo;ll probably hear about it.</p></article>
+</div></div></section>
+
+<section class="band" aria-labelledby="shop"><div class="wrap two">
+<div><p class="eyebrow">Shop my finds</p><h2 id="shop">Where I send you to shop.</h2>
+<p>Find my picks through my Amazon Storefront, LTK, and Stories. The brands and stores I&rsquo;ve shared:</p>
+<ul class="chips">{brand_chips}</ul>
+<div class="btn-row"><a class="btn" href="{LT}" rel="noopener">All my links on Linktree</a></div>
+<p class="asof" style="margin-top:1rem">Some links are affiliate links.</p>
+<!-- TODO: add direct links to Amazon Storefront and LTK (URLs not yet provided) -->
+</div>
+<div class="photo-frame">{pic("", "katie-scarf", SCARF_ALT)}</div>
+</div></section>
+
+<section class="dark"><div class="wrap" style="text-align:center">
+<p class="eyebrow">Brands, hi</p>
+<h2>Want to work together?</h2>
+<p class="lede" style="margin:0 auto 1rem;color:#fff;opacity:.9">My audience is mostly women aged 35&ndash;54, mostly in the US. Grab the media kit or the one-page tear sheet.</p>
+<div class="btn-row" style="justify-content:center"><a class="btn" href="{{root}}media-kit/">Media Kit</a><a class="btn ghost" href="{{root}}tear-sheet/">Brand Tear Sheet</a><a class="btn ghost" href="{{root}}contact/">Contact</a></div>
+</div></section>
+'''.replace("{root}", "")
+page("index.html", "", "Katie Taylor | Creator, esthetician, mom (@imkatietaylor)",
+     "Katie Taylor (@imkatietaylor): humor, lifestyle, beauty & skincare, and family. Licensed esthetician and mom of toddlers and teens. Let's be buds.", home, "")
+
+# ---------------- ABOUT ----------------
+about = f'''
+<section class="page-head"><div class="wrap"><p class="eyebrow">About</p><h1>Hi, I&rsquo;m Katie.</h1></div></section>
+<section style="padding-top:1rem"><div class="wrap split">
+<div class="photo-frame">{pic("../", "katie-scarf", SCARF_ALT, eager=True)}</div>
+<div>
+<p class="lede">I&rsquo;m a licensed esthetician and a mom of toddlers and teens, based in California. I make content about humor, lifestyle, beauty and skincare, and family.</p>
+<p>My bio says it best: <em>Lil funny. Oversharer? Esthetician sharing all my finds mothering toddlers and teens. Let&rsquo;s be buds.</em></p>
+<p>Online, that means two kinds of videos. One is the funny, tell-you-everything stories about life in a house with kids of very different ages. The other is skincare and beauty from someone who&rsquo;s licensed to talk about it, so you get an honest take, not just a pretty flatlay.</p>
+<p>I&rsquo;m on Instagram (verified, with 53,102 followers and counting), on TikTok and Threads, and everything I love to shop is a tap away from my Linktree.</p>
+<div class="btn-row"><a class="btn" href="{IG}" rel="noopener">Instagram</a><a class="btn ghost" href="{LT}" rel="noopener">Linktree</a><a class="btn ghost" href="../contact/">Work with me</a></div>
+</div></div></section>
+<section class="band"><div class="wrap">
+<p class="eyebrow">The short version</p>
+<div class="grid c3">
+<article class="card"><h3>Licensed esthetician</h3><p>Skincare advice with real training behind it.</p></article>
+<article class="card"><h3>Mom of toddlers &amp; teens</h3><p>Two very different eras of parenting, one very tired person.</p></article>
+<article class="card"><h3>Funny, not fake</h3><p>I&rsquo;d rather be relatable than perfect. Sponsored content stays in my own voice.</p></article>
+</div>
+<!-- TODO: Katie to add her own About story (how she became an esthetician, what her family looks like, etc.). Only facts supplied so far are used. -->
+</div></section>
+'''
+page("about/index.html", "../", "About Katie Taylor | @imkatietaylor",
+     "About Katie Taylor: licensed esthetician, mom of toddlers and teens, and creator of funny, skincare-smart content in California.", about, "about/")
+
+# ---------------- MEDIA KIT ----------------
+mk = f'''
+<section class="page-head"><div class="wrap"><p class="eyebrow">Media Kit</p><h1>Let&rsquo;s make something people actually watch.</h1>
+<p class="lede">Katie Taylor (@imkatietaylor): humor, lifestyle, beauty &amp; skincare, and family. Stats are from Instagram app Insights, as of {ASOF}.</p></div></section>
+
+<section style="padding-top:1.5rem"><div class="wrap split">
+<div class="photo-frame">{pic("../", "katie-beanie", BEANIE_ALT, eager=True)}</div>
+<div>
+<h2>The creator</h2>
+<p>Verified Instagram creator, licensed esthetician, and mom of toddlers and teens in California. I mix humor, lifestyle, beauty &amp; skincare, and family, and I&rsquo;m also on TikTok and Threads.</p>
+<ul class="chips berry"><li>Humor</li><li>Lifestyle</li><li>Beauty &amp; skincare</li><li>Family</li></ul>
+<h3 style="margin-top:1.5rem">Brands I&rsquo;ve shared</h3>
+<ul class="chips">{brand_chips}</ul>
+<p class="asof" style="margin-top:.8rem">Shared through affiliate links.</p>
+</div></div></section>
+
+<section class="band" aria-labelledby="reach"><div class="wrap">
+<p class="eyebrow">Reach &amp; engagement</p><h2 id="reach">The stats.</h2>
+<h3>Last 30 days</h3>
+<div class="grid c4 stats">
+{stat("910,540","Views","+10.7%")}
+{stat("216,967","Viewers")}
+{stat("35,078","Interactions")}
+{stat("15,589","Accounts engaged")}
+</div>
+<h3 style="margin-top:2rem">Last 90 days</h3>
+<div class="grid c4 stats">
+{stat("2,870,240","Views")}
+{stat("847,695","Viewers")}
+{stat("1.7M","Reel views")}
+{stat("1.1M","Story views")}
+</div>
+<h3 style="margin-top:2rem">Account</h3>
+<div class="grid c4 stats">
+{stat("53,102","Followers")}
+{stat("+465","Net followers, last 30 days")}
+{stat("1,835","Posts")}
+{stat("8,629","Likes on my spray-tan humor reel")}
+</div>
+<h3 style="margin-top:2rem">Top recent Reels (views)</h3>
+<div class="grid c3">
+{stat("51.8K","Top reel")}
+{stat("44.8K","Second")}
+{stat("33K","Third")}
+</div>
+<p class="asof" style="margin-top:1rem">Source: Instagram app Insights, as of {ASOF}.</p>
+</div></section>
+
+<section aria-labelledby="aud"><div class="wrap">
+<p class="eyebrow">Audience</p><h2 id="aud">Who&rsquo;s watching.</h2>
+<p class="lede">Overwhelmingly women, mostly 35&ndash;54, mostly in the US.</p>
+<div class="grid c3" style="margin-top:1.5rem">
+<div class="card"><h3>Gender</h3>{GENDER}<p class="asof" style="margin-top:.8rem">92.6% women.</p></div>
+<div class="card"><h3>Age</h3>{AGES}</div>
+<div class="card"><h3>Top countries</h3>{COUNTRIES}</div>
+</div></div></section>
+
+<section class="band" aria-labelledby="off"><div class="wrap">
+<p class="eyebrow">Ways to work together</p><h2 id="off">What I offer.</h2>
+<div class="grid c3">{offer_cards}
+<article class="card" style="background:var(--blush);border-color:transparent"><h3>Rates</h3><p>Available on request. Send me a note with what you have in mind.</p></article>
+</div></div></section>
+
+<section class="dark"><div class="wrap" style="text-align:center">
+<h2>Let&rsquo;s be buds (and business buds).</h2>
+<p>{TODO_EMAIL}</p>
+<div class="btn-row" style="justify-content:center"><a class="btn" href="../contact/">Get in touch</a><a class="btn ghost" href="../tear-sheet/">Brand tear sheet (1 page)</a></div>
+</div></section>
+'''
+page("media-kit/index.html", "../", "Media Kit | Katie Taylor (@imkatietaylor)",
+     "Katie Taylor media kit: 53,102 Instagram followers, 910,540 views in 30 days, audience demographics, and brand partnership offerings.", mk, "media-kit/")
+
+# ---------------- TEAR SHEET ----------------
+ts = f'''
+<section class="page-head"><div class="wrap"><p class="eyebrow">For brands</p><h1>Brand Tear Sheet</h1>
+<p class="lede">A one-page snapshot for teams considering an influencer partnership.</p></div></section>
+<div class="wrap">
+<div class="print-bar"><button class="btn" type="button" onclick="window.print()">Print / save as PDF</button><span class="asof">Prints as a single letter-size page.</span></div>
+<article class="sheet" aria-label="Katie Taylor brand tear sheet">
+<div class="sheet-top">{pic("../", "katie-scarf", SCARF_ALT, sizes="120px", w=120, h=150, eager=True)}
+<div><p class="eyebrow" style="margin-bottom:.4rem">Creator one-pager</p><h1>Katie Taylor</h1>
+<p style="margin:0"><strong>@imkatietaylor</strong> &middot; Verified Instagram creator &middot; Licensed esthetician &middot; Mom of toddlers &amp; teens &middot; California</p>
+<p style="margin:.3rem 0 0;color:var(--muted)">Humor &middot; Lifestyle &middot; Beauty &amp; skincare &middot; Family &middot; also on TikTok &amp; Threads</p></div></div>
+
+<h2>Reach (Instagram, as of {ASOF})</h2>
+<div class="stats-row">
+{stat("53,102","Followers")}
+{stat("910,540","Views, last 30 days","+10.7%")}
+{stat("2.87M","Views, last 90 days","Reels 1.7M &middot; Stories 1.1M")}
+{stat("15,589","Accounts engaged","30 days &middot; 35,078 interactions")}
+</div>
+
+<div class="two">
+<div><h2>Audience</h2>
+<ul class="list" style="margin:0">
+<li><strong>92.6%</strong> women</li>
+<li>Ages: <strong>35&ndash;44 (54.4%)</strong>, 45&ndash;54 (24.8%), 25&ndash;34 (11.4%), 55&ndash;64 (6.1%)</li>
+<li>Top countries: <strong>US 86.6%</strong>, Canada 5.9%, Australia 2.0%, UK 1.9%</li></ul></div>
+<div><h2>Why it works</h2>
+<ul class="list" style="margin:0">
+<li>Funny, story-style Reels people watch: top recent reels hit 51.8K, 44.8K and 33K views</li>
+<li>Real esthetician credibility for skincare and beauty</li>
+<li>Shoppable: I share links through my Amazon Storefront, LTK, and Stories</li></ul></div>
+</div>
+
+<h2>Partnership formats</h2>
+<div class="grid c3">
+<div class="card"><h3>Sponsored Reels</h3><p>Humor- and story-style, in my voice.</p></div>
+<div class="card"><h3>Story sets with links</h3><p>Tappable links straight to your product.</p></div>
+<div class="card"><h3>Skincare reviews &amp; routines</h3><p>An esthetician&rsquo;s honest take.</p></div>
+<div class="card"><h3>UGC</h3><p>Content for your own channels.</p></div>
+<div class="card"><h3>Giveaways</h3><p>Audience engagement plus product reach.</p></div>
+<div class="card" style="background:var(--blush);border-color:transparent"><h3>Rates</h3><p>Available on request.</p></div>
+</div>
+
+<h2>Brands I&rsquo;ve shared</h2>
+<ul class="chips" style="margin:0">{brand_chips}</ul>
+
+<h2>Contact</h2>
+<p style="margin:0">Email: {TODO_EMAIL} &middot; Instagram: <a href="{IG}">@imkatietaylor</a> &middot; <a href="{LT}">linktr.ee/imkatietaylor</a></p>
+</article></div>
+'''
+page("tear-sheet/index.html", "../", "Brand Tear Sheet | Katie Taylor (@imkatietaylor)",
+     "One-page brand tear sheet for Katie Taylor (@imkatietaylor): reach, audience, partnership formats and contact.", ts, "tear-sheet/")
+
+# ---------------- CONTACT ----------------
+contact = f'''
+<section class="page-head"><div class="wrap"><p class="eyebrow">Contact</p><h1>Say hi. Or pitch me.</h1>
+<p class="lede">Brand partnerships, collabs, or just a good laugh: here&rsquo;s how to reach me.</p></div></section>
+<section style="padding-top:1.5rem"><div class="wrap two">
+<div class="card"><h3>Email</h3>
+<p>{TODO_EMAIL}</p>
+<!-- TODO: replace with <a class="btn" href="mailto:REAL_EMAIL_HERE?subject=Partnership%20inquiry%20for%20Katie">Email Katie</a> once the real address is provided. -->
+<p class="asof">Business email coming soon.</p>
+<h3 style="margin-top:1.2rem">Instagram DMs</h3>
+<p>The fastest way for now.</p>
+<a class="btn" href="{IG}" rel="noopener">DM @imkatietaylor</a></div>
+<div class="card"><h3>If you&rsquo;re a brand, it helps to include</h3>
+<ul class="list">
+<li>Your brand and product</li><li>What you have in mind (Reel, Stories, UGC, giveaway, review)</li><li>Timeline and any must-haves</li><li>Budget range (my rates are available on request)</li></ul>
+<p style="margin-top:1rem">Grab the <a href="../media-kit/">Media Kit</a> or the one-page <a href="../tear-sheet/">Tear Sheet</a> first.</p>
+<!-- TODO: optional contact form (e.g., Formspree/Google Form link) if Katie wants one -->
+</div></div></section>
+'''
+page("contact/index.html", "../", "Contact | Katie Taylor (@imkatietaylor)",
+     "Work with Katie Taylor: brand partnerships, sponsored Reels, UGC, giveaways and skincare reviews.", contact, "contact/")
+
+# ---------------- 404 ----------------
+nf = '''<section class="page-head"><div class="wrap"><p class="eyebrow">404</p><h1>Oops, overshared this page into the void.</h1>
+<p class="lede">Let&rsquo;s get you back home.</p><div class="btn-row"><a class="btn" href="/">Home</a></div></div></section>'''
+# 404 uses relative-safe root: absolute path differs between project site and custom domain, so link via <base>-free relative to repo root
+page("404.html", "", "Page not found | Katie Taylor", "Page not found.", nf.replace('href="/"', 'href="./"'), "!")
