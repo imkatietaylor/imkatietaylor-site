@@ -26,7 +26,7 @@ a:hover{color:var(--berry-dark)}
 .wrap{max-width:var(--max);margin:0 auto;padding:0 1.25rem;position:relative}
 /* ---- type ---- */
 h1,h2,h3{font-family:var(--body);line-height:1.15;margin:0 0 .5em;font-weight:600;color:var(--brown)}
-h1,h2{font-family:var(--head);font-weight:400;color:var(--berry);letter-spacing:.005em;
+h1,h2{font-family:var(--head);font-weight:400;color:var(--berry);letter-spacing:.045em;word-spacing:.08em;
   -webkit-text-stroke:.028em var(--brown);paint-order:stroke fill;text-shadow:var(--retro);margin-bottom:.7em;padding-bottom:.1em}
 h1{font-size:clamp(2.6rem,11.5vw,4.7rem);line-height:1.1;white-space:nowrap;margin-bottom:.4em}
 @media(min-width:860px){.hero h1{font-size:min(4.7rem,6.4vw)}}
@@ -39,7 +39,7 @@ p{margin:0 0 1em}
 /* ---- header ---- */
 .site-header{position:sticky;top:0;z-index:20;background:rgba(246,233,226,.93);backdrop-filter:blur(10px);border-bottom:2px solid var(--tan)}
 .site-header .wrap{display:flex;align-items:center;justify-content:space-between;min-height:68px;gap:1rem}
-.logo{font-family:var(--head);font-size:1.45rem;color:var(--berry);text-decoration:none;text-shadow:2px 2px 0 var(--tan);line-height:1}
+.logo{font-family:var(--head);font-size:1.45rem;letter-spacing:.05em;color:var(--berry);text-decoration:none;text-shadow:2px 2px 0 var(--tan);line-height:1}
 .logo span{color:var(--tan)}
 .nav{display:flex;gap:.2rem;align-items:center;flex-wrap:wrap}
 .nav a{font-weight:600;font-size:.88rem;color:var(--brown);text-decoration:none;padding:.5rem .85rem;border-radius:999px;letter-spacing:.02em}
