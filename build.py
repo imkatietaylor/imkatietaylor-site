@@ -36,7 +36,7 @@ def page(path, root, title, desc, body, current, extra_head=""):
 <meta property="og:type" content="website">
 <meta property="og:image" content="{root}assets/img/katie-beanie-900.jpg">
 <link rel="icon" href="{FAV}">
-<link rel="preload" href="{root}assets/fonts/shrikhand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{root}assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{root}assets/fonts/poppins-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{root}assets/style.css">
 {extra_head}
@@ -75,12 +75,12 @@ EMAIL_BTN = f'<a class="btn" href="{MAILTO}">Email me</a>'
 BRANDS = ["LTK", "Amazon Storefront", "LUMEBOX"]
 brand_chips = "".join(f"<li>{b}</li>" for b in BRANDS)
 
-# Shrikhand advance widths (em) so each big number can be sized to fit its card (see .stat .big in style.css)
-ADV = {'0': 0.711, '1': 0.452, '2': 0.71, '3': 0.722, '4': 0.786, '5': 0.676, '6': 0.723, '7': 0.65, '8': 0.72, '9': 0.735, ',': 0.291, '.': 0.297, '%': 1.316, '+': 0.657, 'K': 0.787, 'M': 1.035}
+# Fraunces (SOFT 100, WONK 0, opsz 144, weight 700) advance widths (em) so each big number can be sized to fit its card (see .stat .big in style.css)
+ADV = {'0': 0.636, '1': 0.424, '2': 0.582, '3': 0.539, '4': 0.586, '5': 0.549, '6': 0.592, '7': 0.505, '8': 0.591, '9': 0.596, ',': 0.258, '.': 0.257, '%': 0.774, '+': 0.485, 'K': 0.752, 'M': 0.895}
 
 def stat(big, lbl, sub=""):
     s = f'<span class="sub">{sub}</span>' if sub else ""
-    em = round(sum(ADV[c] for c in big) + 0.15, 2)  # + small allowance for italic overhang
+    em = round(sum(ADV[c] for c in big) + 0.08, 2)  # + small allowance for kerning/rounding
     return f'<div class="stat"><span class="big" style="--em:{em}">{big}</span><span class="lbl">{lbl}</span>{s}</div>'
 
 def bars(items):
