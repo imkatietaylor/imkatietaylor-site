@@ -333,3 +333,157 @@ nf = '''<section class="page-head"><div class="wrap"><p class="eyebrow">404</p><
 <p class="lede">Let&rsquo;s get you back home.</p><div class="btn-row"><a class="btn" href="/">Home</a></div></div></section>'''
 # 404 uses relative-safe root: absolute path differs between project site and custom domain, so link via <base>-free relative to repo root
 page("404.html", "", "Page not found | Katie Taylor", "Page not found.", nf.replace('href="/"', 'href="./"'), "!")
+
+# ---------------- COMMERCIALS (private, unindexed, password-gated) ----------------
+# The rate-card markup is NOT written into the page. It is XOR-obfuscated (keyed with the
+# normalized password) and base64-encoded at build time; the browser only decodes and renders
+# it after the correct password is entered. Casual deterrent only, not real security.
+import base64 as _b64
+GATE_KEY = "imkatietaylor"
+RC_SENTINEL = "<!--rc-ok-->"
+
+def _xor_b64(text, key):
+    data = text.encode("utf-8"); kb = key.encode("utf-8")
+    return _b64.b64encode(bytes(b ^ kb[i % len(kb)] for i, b in enumerate(data))).decode("ascii")
+
+def rc_table(rows):
+    body = "".join(f'<tr><th scope="row">{a}</th><td>{b}</td></tr>' for a, b in rows)
+    return f'<table class="rc-table"><tbody>{body}</tbody></table>'
+
+ratecard = RC_SENTINEL + f'''
+<div class="rc-toolbar no-print"><div class="wrap"><span class="asof">Private rate card</span><button type="button" class="rc-lock" id="rc-lock">Lock</button></div></div>
+<section class="page-head rc-head"><div class="wrap">
+<p class="eyebrow">For brands &amp; agencies</p>
+<h1>Commercials &amp; Partnership Rates</h1>
+<p class="lede">Katie Taylor (@imkatietaylor), Licensed Esthetician, Makeup Artist &amp; Creator (Irvine, CA).</p>
+</div></section>
+
+<section class="rc-section" aria-labelledby="rc-aud"><div class="wrap">
+<h2 id="rc-aud">Audience snapshot</h2>
+<dl class="rc-stats">
+<div><dt>IG Followers</dt><dd>53,100+</dd></div>
+<div><dt>30-Day Views</dt><dd>910K+</dd></div>
+<div><dt>90-Day Views</dt><dd>2.87M</dd></div>
+<div><dt>Women</dt><dd>92.6%</dd></div>
+<div><dt>US Audience</dt><dd>86.6%</dd></div>
+</dl>
+<p class="asof">Source: Instagram Insights.</p>
+</div></section>
+
+<section class="rc-section" aria-labelledby="rc-rates"><div class="wrap">
+<h2 id="rc-rates">Rates</h2>
+
+<div class="rc-group">
+<h3>Instagram (Organic)</h3>
+{rc_table([
+  ("Dedicated Reel", "$2,000 &ndash; $2,500"),
+  ("Reel Integration", "$1,500 &ndash; $2,000"),
+  ("Story Set (3&ndash;5 frames with clickable link)", "$500 &ndash; $850 standalone<br><span class=\"rc-note\">$350 &ndash; $500 when added onto a Reel</span>"),
+  ("Reel + Story Set Bundle", "$2,000 &ndash; $3,000"),
+])}
+</div>
+
+<div class="rc-group">
+<h3>TikTok</h3>
+{rc_table([
+  ("Cross-Post / Add-On Video (paired with an Instagram Reel)", "$400 &ndash; $600"),
+  ("Standalone TikTok", "Custom quote per brief"),
+])}
+</div>
+
+<div class="rc-group">
+<h3>UGC-Only Video</h3>
+{rc_table([
+  ("Brand channels only (no feed post)", "$500 &ndash; $900 per video"),
+])}
+</div>
+
+<div class="rc-group">
+<h3>Usage, Whitelisting &amp; Exclusivity Add-Ons</h3>
+<p class="rc-note">Quoted separately from organic base rates.</p>
+{rc_table([
+  ("Paid Usage Rights (running video as a paid ad)", "+30% &ndash; 50% of base rate per 30 days"),
+  ("Whitelisting (running ads from @imkatietaylor)", "+25% &ndash; 35% of base rate per 30 days"),
+  ("Category Exclusivity", "+20% &ndash; 30% of base rate per 30 days"),
+])}
+</div>
+</div></section>
+
+<section class="rc-section rc-cta"><div class="wrap">
+<h2>Booking &amp; Custom Quotes</h2>
+<p>Final quotes are tailored to deliverables, timeline, and usage rights. To request a quote or discuss a partnership, please email <a href="{MAILTO}">{EMAIL}</a>.</p>
+<div class="btn-row"><a class="btn" href="{MAILTO}">Email {EMAIL}</a></div>
+</div></section>
+'''
+
+RC_PAYLOAD = _xor_b64(ratecard, GATE_KEY)
+
+gate_body = '''
+<div id="rc-root"></div>
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+<form class="gate-card" id="gate-form" novalidate>
+<p class="eyebrow">Private page</p>
+<h1 id="gate-title">Password required</h1>
+<p class="gate-text">Please enter the password to view this page.</p>
+<label for="gate-pw">Password</label>
+<input id="gate-pw" name="password" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" autofocus aria-describedby="gate-err">
+<p class="gate-err" id="gate-err" role="alert" hidden>Incorrect password. Please try again.</p>
+<button class="btn" type="submit">Enter</button>
+<noscript><p class="gate-err">JavaScript is required to view this page.</p></noscript>
+</form>
+</div>
+'''
+
+gate_js = '''<script>
+document.addEventListener("DOMContentLoaded", function(){
+  var P = "__PAYLOAD__";
+  var MARK = "<!--rc-ok-->";
+  var KEY = "kt-commercials-unlock";
+  var gate = document.getElementById("gate"), form = document.getElementById("gate-form"),
+      input = document.getElementById("gate-pw"), err = document.getElementById("gate-err"),
+      root = document.getElementById("rc-root");
+  function decode(b64, pw){
+    var bin = atob(b64), out = new Uint8Array(bin.length), kb = new TextEncoder().encode(pw);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i) ^ kb[i % kb.length];
+    try { return new TextDecoder("utf-8", {fatal:true}).decode(out); } catch(e) { return null; }
+  }
+  function unlock(pw, remember){
+    pw = (pw || "").trim().toLowerCase();
+    if (!pw) return false;
+    var html = decode(P, pw);
+    if (!html || html.indexOf(MARK) !== 0) return false;
+    root.innerHTML = html.slice(MARK.length);
+    gate.hidden = true;
+    document.documentElement.classList.remove("locked");
+    if (remember) { try { sessionStorage.setItem(KEY, pw); } catch(e) {} }
+    var lock = document.getElementById("rc-lock");
+    if (lock) lock.addEventListener("click", function(){
+      try { sessionStorage.removeItem(KEY); } catch(e) {}
+      root.innerHTML = "";
+      gate.hidden = false;
+      document.documentElement.classList.add("locked");
+      input.value = ""; err.hidden = true;
+      input.focus();
+    });
+    return true;
+  }
+  document.documentElement.classList.add("locked");
+  var saved = null;
+  try { saved = sessionStorage.getItem(KEY); } catch(e) {}
+  if (saved && unlock(saved, false)) return;
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    if (unlock(input.value, true)) { err.hidden = true; input.value = ""; window.scrollTo(0, 0); }
+    else { err.hidden = false; input.select(); }
+  });
+  input.addEventListener("input", function(){ err.hidden = true; });
+  setTimeout(function(){ input.focus(); }, 0);
+});
+</script>'''.replace("__PAYLOAD__", RC_PAYLOAD)
+
+gate_head = '''<script>document.documentElement.classList.add("locked")</script>
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="googlebot" content="noindex, nofollow, noarchive">
+<style>html.locked,html.locked body{overflow:hidden}html.locked .site-header,html.locked .site-footer{visibility:hidden}</style>
+''' + gate_js
+page("commercials/index.html", "../", "Private Page | Katie Taylor", "Private page.", gate_body, "!", gate_head)
