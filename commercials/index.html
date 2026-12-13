@@ -14,10 +14,10 @@
 <link rel="preload" href="../assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/poppins-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/style.css">
-<script>document.documentElement.classList.add("locked")</script>
+<script>document.documentElement.classList.add("locked", "gate-pending")</script>
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="googlebot" content="noindex, nofollow, noarchive">
-<style>html.locked,html.locked body{overflow:hidden}html.locked .site-header,html.locked .site-footer{visibility:hidden}</style>
+<style>html.gate-pending .gate{visibility:hidden}html.locked,html.locked body{overflow:hidden}html.locked .site-header,html.locked .site-footer{visibility:hidden}</style>
 <script>
 document.addEventListener("DOMContentLoaded", function(){
   var P = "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";
@@ -52,14 +52,35 @@ document.addEventListener("DOMContentLoaded", function(){
     return true;
   }
   document.documentElement.classList.add("locked");
-  var saved = null;
-  try { saved = sessionStorage.getItem(KEY); } catch(e) {}
-  if (saved && unlock(saved, false)) return;
+  // Listeners are attached before any auto-unlock so the form still works after "Lock".
   form.addEventListener("submit", function(e){
     e.preventDefault();
     if (unlock(input.value, true)) { err.hidden = true; input.value = ""; window.scrollTo(0, 0); }
     else { err.hidden = false; input.select(); }
   });
+  function urlPassword(){
+    try {
+      var qs = new URLSearchParams(window.location.search), names = ["pw", "password", "p"], i;
+      for (i = 0; i < names.length; i++) { if (qs.get(names[i])) return qs.get(names[i]); }
+      var h = window.location.hash || "";
+      if (h.charAt(0) === "#") h = h.slice(1);
+      if (!h) return null;
+      try { h = decodeURIComponent(h); } catch(e) {}
+      var m = /^(?:pw|password|p)=(.*)$/i.exec(h);
+      return m ? m[1] : h;
+    } catch(e) { return null; }
+  }
+  function cleanUrl(){
+    try { history.replaceState(null, "", window.location.pathname); } catch(e) {}
+  }
+  function done(){ document.documentElement.classList.remove("gate-pending"); }
+  var fromUrl = urlPassword();
+  if (fromUrl && unlock(fromUrl, true)) { cleanUrl(); done(); return; }
+  var saved = null;
+  try { saved = sessionStorage.getItem(KEY); } catch(e) {}
+  if (saved && unlock(saved, false)) { if (fromUrl) cleanUrl(); done(); return; }
+  if (fromUrl) { err.hidden = false; cleanUrl(); }
+  done();
   input.addEventListener("input", function(){ err.hidden = true; });
   setTimeout(function(){ input.focus(); }, 0);
 });
@@ -83,7 +104,7 @@ document.addEventListener("DOMContentLoaded", function(){
 <input id="gate-pw" name="password" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" autofocus aria-describedby="gate-err">
 <p class="gate-err" id="gate-err" role="alert" hidden>Incorrect password. Please try again.</p>
 <button class="btn" type="submit">Enter</button>
-<noscript><p class="gate-err">JavaScript is required to view this page.</p></noscript>
+<noscript><style>html.gate-pending .gate{visibility:visible}</style><p class="gate-err">JavaScript is required to view this page.</p></noscript>
 </form>
 </div>
 

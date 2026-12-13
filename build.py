@@ -429,7 +429,7 @@ gate_body = '''
 <input id="gate-pw" name="password" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" autofocus aria-describedby="gate-err">
 <p class="gate-err" id="gate-err" role="alert" hidden>Incorrect password. Please try again.</p>
 <button class="btn" type="submit">Enter</button>
-<noscript><p class="gate-err">JavaScript is required to view this page.</p></noscript>
+<noscript><style>html.gate-pending .gate{visibility:visible}</style><p class="gate-err">JavaScript is required to view this page.</p></noscript>
 </form>
 </div>
 '''
@@ -468,22 +468,43 @@ document.addEventListener("DOMContentLoaded", function(){
     return true;
   }
   document.documentElement.classList.add("locked");
-  var saved = null;
-  try { saved = sessionStorage.getItem(KEY); } catch(e) {}
-  if (saved && unlock(saved, false)) return;
+  // Listeners are attached before any auto-unlock so the form still works after "Lock".
   form.addEventListener("submit", function(e){
     e.preventDefault();
     if (unlock(input.value, true)) { err.hidden = true; input.value = ""; window.scrollTo(0, 0); }
     else { err.hidden = false; input.select(); }
   });
+  function urlPassword(){
+    try {
+      var qs = new URLSearchParams(window.location.search), names = ["pw", "password", "p"], i;
+      for (i = 0; i < names.length; i++) { if (qs.get(names[i])) return qs.get(names[i]); }
+      var h = window.location.hash || "";
+      if (h.charAt(0) === "#") h = h.slice(1);
+      if (!h) return null;
+      try { h = decodeURIComponent(h); } catch(e) {}
+      var m = /^(?:pw|password|p)=(.*)$/i.exec(h);
+      return m ? m[1] : h;
+    } catch(e) { return null; }
+  }
+  function cleanUrl(){
+    try { history.replaceState(null, "", window.location.pathname); } catch(e) {}
+  }
+  function done(){ document.documentElement.classList.remove("gate-pending"); }
+  var fromUrl = urlPassword();
+  if (fromUrl && unlock(fromUrl, true)) { cleanUrl(); done(); return; }
+  var saved = null;
+  try { saved = sessionStorage.getItem(KEY); } catch(e) {}
+  if (saved && unlock(saved, false)) { if (fromUrl) cleanUrl(); done(); return; }
+  if (fromUrl) { err.hidden = false; cleanUrl(); }
+  done();
   input.addEventListener("input", function(){ err.hidden = true; });
   setTimeout(function(){ input.focus(); }, 0);
 });
 </script>'''.replace("__PAYLOAD__", RC_PAYLOAD)
 
-gate_head = '''<script>document.documentElement.classList.add("locked")</script>
+gate_head = '''<script>document.documentElement.classList.add("locked", "gate-pending")</script>
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="googlebot" content="noindex, nofollow, noarchive">
-<style>html.locked,html.locked body{overflow:hidden}html.locked .site-header,html.locked .site-footer{visibility:hidden}</style>
+<style>html.gate-pending .gate{visibility:hidden}html.locked,html.locked body{overflow:hidden}html.locked .site-header,html.locked .site-footer{visibility:hidden}</style>
 ''' + gate_js
 page("commercials/index.html", "../", "Private Page | Katie Taylor", "Private page.", gate_body, "!", gate_head)
