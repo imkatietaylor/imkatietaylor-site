@@ -508,3 +508,54 @@ gate_head = '''<script>document.documentElement.classList.add("locked", "gate-pe
 <style>html.gate-pending .gate{visibility:hidden}html.locked,html.locked body{overflow:hidden}html.locked .site-header,html.locked .site-footer{visibility:hidden}</style>
 ''' + gate_js
 page("commercials/index.html", "../", "Private Page | Katie Taylor", "Private page.", gate_body, "!", gate_head)
+
+# ---------------- LINKS (link-in-bio, mirrors linktr.ee/imkatietaylor) ----------------
+def links_thumb(name):
+    b = f"../assets/links/{name}"
+    return (f'<picture><source type="image/webp" srcset="{b}-112.webp 112w, {b}-224.webp 224w" sizes="56px">'
+            f'<img src="{b}-224.jpg" width="56" height="56" alt="" loading="lazy" decoding="async"></picture>')
+
+LINKS_ICONS = {
+    "skincare": '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 2h6v3H9zM8 6h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10.2c1.6 2 2.6 3.3 2.6 4.5a2.6 2.6 0 0 1-5.2 0c0-1.2 1-2.5 2.6-4.5z" fill="currentColor"/></svg>',
+    "tiktok": '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16.6 3c.3 2.2 1.6 3.7 3.9 3.9v3.1c-1.4.1-2.7-.3-3.9-1.1v6.3a5.6 5.6 0 1 1-5.6-5.6c.3 0 .6 0 .9.1v3.2a2.5 2.5 0 1 0 1.6 2.3V3h3.1z" fill="currentColor"/></svg>',
+}
+LINKS_IG_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg>'
+
+# Same order as the Linktree (checked Dec 19, 2026)
+LINKS_ITEMS = [
+    ("Get 80% off your first order when signing up to be a VIP!", "https://fabletics.sjv.io/c/5163860/951477/12340?subId1=63e33d14-4009-11eb-85b8-0a26086d88df", "fabletics"),
+    ("Shop my LTK", "https://www.shopltk.com/explore/imkatietaylor", "ltk"),
+    ("Amazon Storefront", "https://www.amazon.com/shop/imkatietaylor?ref_=cm_sw_r_apin_aipsfshop_3H4HZR3TEZ66F9RHHJ19&amp;language=en-US", "amazon"),
+    ("Jan Marini Skin Care", "https://marini.life/112764", "icon:skincare"),
+    ("LUMEBOX discount link", "https://thelumebox.com/pages/lb68/?_ef_transaction_id=&amp;oid=3&amp;affid=3812&amp;discount=imkatietaylor", "lumebox"),
+    ("TikTok - Make Your Day", "https://www.tiktok.com/@imkatietaylor?_t=8plf1ll4rie&amp;_r=1", "icon:tiktok"),
+]
+
+def links_item(title, url, thumb):
+    if thumb.startswith("icon:"):
+        t = f'<span class="links-thumb links-thumb-icon">{LINKS_ICONS[thumb[5:]]}</span>'
+    else:
+        t = f'<span class="links-thumb">{links_thumb(thumb)}</span>'
+    return (f'<li><a class="links-btn" href="{url}" target="_blank" rel="noopener">{t}'
+            f'<span class="links-label">{title}</span><span class="links-spacer" aria-hidden="true"></span></a></li>')
+
+links_body = f'''
+<section class="links-page" aria-labelledby="links-name"><div class="links-wrap">
+<div class="links-profile">
+<div class="links-avatar"><picture><source type="image/webp" srcset="../assets/links/avatar-160.webp 160w, ../assets/links/avatar-320.webp 320w" sizes="132px"><img src="../assets/links/avatar-320.jpg" srcset="../assets/links/avatar-160.jpg 160w, ../assets/links/avatar-320.jpg 320w" sizes="132px" width="132" height="132" alt="Katie Taylor" fetchpriority="high" decoding="async"></picture></div>
+<h1 id="links-name">Katie Taylor</h1>
+<p class="links-handle"><a href="{IG}" target="_blank" rel="noopener">@imkatietaylor</a></p>
+<p class="links-bio">Linking yoh up to all the goodies i love!</p>
+<p class="links-role">Licensed esthetician, makeup artist &amp; creator &middot; Irvine, CA</p>
+</div>
+<ul class="links-list">
+{chr(10).join(links_item(*i) for i in LINKS_ITEMS)}
+</ul>
+<p class="links-note">Links may earn commission</p>
+<div class="links-social" aria-label="Social">
+<a href="https://instagram.com/imkatietaylor" target="_blank" rel="noopener" aria-label="Katie Taylor on Instagram">{LINKS_IG_ICON}</a>
+</div>
+</div></section>
+'''
+page("links/index.html", "../", "Links | Katie Taylor (@imkatietaylor)",
+     "All of Katie Taylor's links in one place: LTK, Amazon Storefront, skincare, LUMEBOX, TikTok and Instagram (@imkatietaylor).", links_body, "links/")
