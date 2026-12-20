@@ -1,11 +1,35 @@
 #!/usr/bin/env python3
 """Generates the static pages. Run: python3 build.py  (output is committed, so GitHub Pages needs no build step)."""
+import json
+import math
 import pathlib
 ROOT = pathlib.Path(__file__).parent
 IG = "https://www.instagram.com/imkatietaylor/"
 LT = "https://linktr.ee/imkatietaylor"
 SITE_NAME = "Katie Taylor"
-ASOF = "Nov 27, 2026"
+# Instagram stats live in data/stats.json. To refresh the site: edit that file, run `python3 build.py`, commit.
+STATS = json.loads((ROOT / "data" / "stats.json").read_text())
+ASOF = STATS["as_of"]
+
+def _num(key):
+    return int(STATS[key])
+
+def _pct(key):
+    return str(STATS[key]).strip().rstrip("%")
+
+F_FOLLOWERS = f'{_num("followers"):,}'                      # 53,412
+F_VIEWS_30 = f'{_num("views_30d"):,}'                        # 1,907,409
+F_VIEWS_90 = f'{_num("views_90d"):,}'                        # 3,683,181
+F_VIEWERS_30 = f'{_num("viewers_30d"):,}'                    # 751,447
+F_VIEWERS_90 = f'{_num("viewers_90d"):,}'                    # 1,136,439
+F_INTERACTIONS_30 = f'{_num("interactions_30d"):,}' if "interactions_30d" in STATS else ""
+F_PROFILE_VISITS_30 = f'{_num("profile_visits_30d"):,}' if "profile_visits_30d" in STATS else ""
+F_VIEWS_90_M = f'{_num("views_90d") / 1_000_000:.2f}M'        # 3.68M
+# Rounded-down "+" figures for the private rate card
+F_FOLLOWERS_PLUS = f'{_num("followers") // 100 * 100:,}+'     # 53,400+
+F_VIEWS_30_PLUS = f'{math.floor(_num("views_30d") / 100_000) / 10:.1f}M+'  # 1.9M+
+WOMEN = _pct("women_pct")                                    # 92.6
+US = _pct("us_pct")                                          # 86.6
 FAV = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%238E2A3B'/%3E%3Ctext x='32' y='45' font-family='Arial' font-weight='900' font-size='38' text-anchor='middle' fill='%23FBF5EE'%3EK%3C/text%3E%3C/svg%3E"
 
 NAV = [("", "Home"), ("about/", "About"), ("media-kit/", "Media Kit"), ("tear-sheet/", "Tear Sheet"), ("contact/", "Contact")]
@@ -89,8 +113,8 @@ def bars(items):
         for k, v, mx in items) + "</ul>"
 
 AGES = bars([("25&ndash;34", 11.4, 60), ("35&ndash;44", 54.4, 60), ("45&ndash;54", 24.8, 60), ("55&ndash;64", 6.1, 60)])
-COUNTRIES = bars([("United States", 86.6, 90), ("Canada", 5.9, 90), ("Australia", 2.0, 90), ("UK", 1.9, 90)])
-GENDER = '<ul class="bars"><li><span>Women</span><span class="track" aria-hidden="true"><span class="fill" style="--w:92.6%"></span></span><b>92.6%</b></li></ul>'
+COUNTRIES = bars([("United States", float(US), 90), ("Canada", 5.9, 90), ("Australia", 2.0, 90), ("UK", 1.9, 90)])
+GENDER = f'<ul class="bars"><li><span>Women</span><span class="track" aria-hidden="true"><span class="fill" style="--w:{WOMEN}%"></span></span><b>{WOMEN}%</b></li></ul>'
 
 OFFERINGS = [
     ("Sponsored Reels", "Humor- and story-style videos where your product shows up in real life, not a stiff ad read. This is the format that gets people watching."),
@@ -118,10 +142,10 @@ home = f'''
 <p class="eyebrow">The numbers (the fun ones)</p>
 <h2 id="nums">I feel like you can relate.</h2>
 <div class="grid c4 stats">
-{stat("53,102","Instagram followers","Verified creator")}
-{stat("910,540","Views, last 30 days","+10.7% vs. previous period")}
-{stat("2.87M","Views, last 90 days","847,695 viewers")}
-{stat("86.6%","US audience","92.6% women")}
+{stat(F_FOLLOWERS,"Instagram followers","Licensed esthetician &amp; creator")}
+{stat(F_VIEWS_30,"Views, last 30 days",F_VIEWERS_30 + " viewers")}
+{stat(F_VIEWS_90_M,"Views, last 90 days",F_VIEWERS_90 + " viewers")}
+{stat(US + "%","US audience",WOMEN + "% women")}
 </div>
 <p class="asof" style="margin-top:1rem">Instagram Insights, as of {ASOF}. <a href="{{root}}media-kit/">See the full media kit &rarr;</a></p>
 </div></section>
@@ -166,7 +190,7 @@ about = f'''
 <p class="lede">I&rsquo;m a licensed esthetician and a mom of toddlers and teens, based in California. I make content about humor, lifestyle, beauty and skincare, and family.</p>
 <p>My bio says it best: <em>Lil funny. Oversharer? Esthetician sharing all my finds mothering toddlers and teens. Let&rsquo;s be buds.</em></p>
 <p>Online, that means two kinds of videos. One is the funny, tell-you-everything stories about life in a house with kids of very different ages. The other is skincare and beauty from someone who&rsquo;s licensed to talk about it, so you get an honest take, not just a pretty flatlay.</p>
-<p>I&rsquo;m on Instagram (verified, with 53,102 followers and counting), on TikTok and Threads, and everything I love to shop is a tap away from my Linktree.</p>
+<p>I&rsquo;m on Instagram (with {F_FOLLOWERS} followers and counting), on TikTok and Threads, and everything I love to shop is a tap away from my Linktree.</p>
 <div class="btn-row"><a class="btn" href="{IG}" rel="noopener">Instagram</a><a class="btn ghost" href="{LT}" rel="noopener">Linktree</a><a class="btn ghost" href="../contact/">Work with me</a></div>
 </div></div></section>
 <section class="band"><div class="wrap">
@@ -191,7 +215,7 @@ mk = f'''
 <div class="photo-frame">{pic("../", "katie-beanie", BEANIE_ALT, eager=True)}</div>
 <div>
 <h2>The creator</h2>
-<p>Verified Instagram creator, licensed esthetician, and mom of toddlers and teens in California. I mix humor, lifestyle, beauty &amp; skincare, and family, and I&rsquo;m also on TikTok and Threads.</p>
+<p>Licensed esthetician, makeup artist, and creator, and a mom of toddlers and teens in California. I mix humor, lifestyle, beauty &amp; skincare, and family, and I&rsquo;m also on TikTok and Threads.</p>
 <ul class="chips berry"><li>Humor</li><li>Lifestyle</li><li>Beauty &amp; skincare</li><li>Family</li></ul>
 <h3 style="margin-top:1.5rem">Brands I&rsquo;ve shared</h3>
 <ul class="chips">{brand_chips}</ul>
@@ -202,21 +226,21 @@ mk = f'''
 <p class="eyebrow">Reach &amp; engagement</p><h2 id="reach">The stats.</h2>
 <h3>Last 30 days</h3>
 <div class="grid c4 stats">
-{stat("910,540","Views","+10.7%")}
-{stat("216,967","Viewers")}
-{stat("35,078","Interactions")}
+{stat(F_VIEWS_30,"Views",F_VIEWERS_30 + " viewers")}
+{stat(F_VIEWERS_30,"Viewers")}
+{stat(F_INTERACTIONS_30,"Interactions")}
 {stat("15,589","Accounts engaged")}
 </div>
 <h3 style="margin-top:2rem">Last 90 days</h3>
 <div class="grid c4 stats">
-{stat("2,870,240","Views")}
-{stat("847,695","Viewers")}
+{stat(F_VIEWS_90,"Views")}
+{stat(F_VIEWERS_90,"Viewers")}
 {stat("1.7M","Reel views")}
 {stat("1.1M","Story views")}
 </div>
 <h3 style="margin-top:2rem">Account</h3>
 <div class="grid c4 stats">
-{stat("53,102","Followers")}
+{stat(F_FOLLOWERS,"Followers")}
 {stat("+465","Net followers, last 30 days")}
 {stat("1,835","Posts")}
 {stat("8,629","Likes on my spray-tan humor reel")}
@@ -234,7 +258,7 @@ mk = f'''
 <p class="eyebrow">Audience</p><h2 id="aud">Who&rsquo;s watching.</h2>
 <p class="lede">Overwhelmingly women, mostly 35&ndash;54, mostly in the US.</p>
 <div class="grid c3" style="margin-top:1.5rem">
-<div class="card"><h3>Gender</h3>{GENDER}<p class="asof" style="margin-top:.8rem">92.6% women.</p></div>
+<div class="card"><h3>Gender</h3>{GENDER}<p class="asof" style="margin-top:.8rem">{WOMEN}% women.</p></div>
 <div class="card"><h3>Age</h3>{AGES}</div>
 <div class="card"><h3>Top countries</h3>{COUNTRIES}</div>
 </div></div></section>
@@ -252,7 +276,7 @@ mk = f'''
 </div></section>
 '''
 page("media-kit/index.html", "../", "Media Kit | Katie Taylor (@imkatietaylor)",
-     "Katie Taylor media kit: 53,102 Instagram followers, 910,540 views in 30 days, audience demographics, and brand partnership offerings.", mk, "media-kit/")
+     f"Katie Taylor media kit: {F_FOLLOWERS} Instagram followers, {F_VIEWS_30} views in 30 days, audience demographics, and brand partnership offerings.", mk, "media-kit/")
 
 # ---------------- TEAR SHEET ----------------
 ts = f'''
@@ -263,23 +287,23 @@ ts = f'''
 <article class="sheet" aria-label="Katie Taylor brand tear sheet">
 <div class="sheet-top">{pic("../", "katie-scarf", SCARF_ALT, sizes="120px", w=120, h=150, eager=True)}
 <div><p class="eyebrow" style="margin-bottom:.4rem">Creator one-pager</p><h1>Katie Taylor</h1>
-<p style="margin:0"><strong>@imkatietaylor</strong> &middot; Verified Instagram creator &middot; Licensed esthetician &middot; Mom of toddlers &amp; teens &middot; California</p>
+<p style="margin:0"><strong>@imkatietaylor</strong> &middot; Licensed esthetician &middot; Makeup artist &middot; Creator &middot; Mom of toddlers &amp; teens &middot; California</p>
 <p style="margin:.3rem 0 0;color:var(--muted)">Humor &middot; Lifestyle &middot; Beauty &amp; skincare &middot; Family &middot; also on TikTok &amp; Threads</p></div></div>
 
 <h2>Reach (Instagram, as of {ASOF})</h2>
 <div class="stats-row">
-{stat("53,102","Followers")}
-{stat("910,540","Views, last 30 days","+10.7%")}
-{stat("2.87M","Views, last 90 days","Reels 1.7M &middot; Stories 1.1M")}
-{stat("15,589","Accounts engaged","30 days &middot; 35,078 interactions")}
+{stat(F_FOLLOWERS,"Followers")}
+{stat(F_VIEWS_30,"Views, last 30 days",F_VIEWERS_30 + " viewers")}
+{stat(F_VIEWS_90_M,"Views, last 90 days",F_VIEWERS_90 + " viewers")}
+{stat("15,589","Accounts engaged","30 days &middot; " + F_INTERACTIONS_30 + " interactions")}
 </div>
 
 <div class="two">
 <div><h2>Audience</h2>
 <ul class="list" style="margin:0">
-<li><strong>92.6%</strong> women</li>
+<li><strong>{WOMEN}%</strong> women</li>
 <li>Ages: <strong>35&ndash;44 (54.4%)</strong>, 45&ndash;54 (24.8%), 25&ndash;34 (11.4%), 55&ndash;64 (6.1%)</li>
-<li>Top countries: <strong>US 86.6%</strong>, Canada 5.9%, Australia 2.0%, UK 1.9%</li></ul></div>
+<li>Top countries: <strong>US {US}%</strong>, Canada 5.9%, Australia 2.0%, UK 1.9%</li></ul></div>
 <div><h2>Why it works</h2>
 <ul class="list" style="margin:0">
 <li>Funny, story-style Reels people watch: top recent reels hit 51.8K, 44.8K and 33K views</li>
@@ -361,11 +385,11 @@ ratecard = RC_SENTINEL + f'''
 <section class="rc-section" aria-labelledby="rc-aud"><div class="wrap">
 <h2 id="rc-aud">Audience snapshot</h2>
 <dl class="rc-stats">
-<div><dt>IG Followers</dt><dd>53,100+</dd></div>
-<div><dt>30-Day Views</dt><dd>910K+</dd></div>
-<div><dt>90-Day Views</dt><dd>2.87M</dd></div>
-<div><dt>Women</dt><dd>92.6%</dd></div>
-<div><dt>US Audience</dt><dd>86.6%</dd></div>
+<div><dt>IG Followers</dt><dd>{F_FOLLOWERS_PLUS}</dd></div>
+<div><dt>30-Day Views</dt><dd>{F_VIEWS_30_PLUS}</dd></div>
+<div><dt>90-Day Views</dt><dd>{F_VIEWS_90_M}</dd></div>
+<div><dt>Women</dt><dd>{WOMEN}%</dd></div>
+<div><dt>US Audience</dt><dd>{US}%</dd></div>
 </dl>
 <p class="asof">Source: Instagram Insights.</p>
 </div></section>
